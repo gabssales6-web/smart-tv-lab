@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Smart TV Remote - Teste 7</title>
+
+<style>
+body {
+    background: #141414;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 40px;
+}
+
+h1 {
+    color: #f47521;
+}
+
+a {
+    display: inline-block;
+    padding: 20px;
+    background: #f47521;
+    color: white;
+    text-decoration: none;
+    font-size: 24px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>SMART TV REMOTE</h1>
+
+<p>Conectando ao servidor do PC...</p>
+
+<a href="http://192.168.1.101:8080/">
+    CONECTAR MANUALMENTE
+</a>
+
+<script>
+setTimeout(function() {
+    window.location.replace(
+        "http://192.168.1.101:8080/"
+    );
+}, 1000);
+</script>
+
+</body>
+</html>
