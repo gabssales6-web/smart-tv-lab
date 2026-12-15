@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart TV Lab - SNES</title>
+<style>html,body{margin:0;background:#000;color:#fff;font:20px Arial;height:100%;overflow:hidden}#canvas{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;outline:none}#panel{position:absolute;top:0;left:0;right:0;background:#18202c;padding:20px;z-index:2}button,input{font-size:20px;margin:8px;padding:8px}#output{white-space:pre-wrap;font:14px monospace;max-height:180px;overflow:auto}#badge{position:absolute;bottom:8px;left:8px;background:#000;color:#9f9;font:14px monospace;pointer-events:none}</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas><div id="panel"><h2>Retro Gaming Center - SNES</h2><div id="status">Carregando Snes9x 1.53...</div><input id="rom" type="file" accept=".smc,.sfc"><button id="start" disabled>Iniciar</button><label>Frameskip <input id="skip" type="number" min="0" max="5" value="0"></label><div id="output"></div><p>ROM local autorizada: teste.smc. Setas, Enter (Start), C (B), D (A), S (X), X (Y).</p><small>Motor: <a href="https://github.com/tjwei/xnes">XNES / Snes9x</a></small></div><div id="badge"></div>
+<script>
+var base="https://cdn.jsdelivr.net/gh/tjwei/xnes@gh-pages/sound4/";
+var canvas=document.getElementById("canvas"),panel=document.getElementById("panel"),statusEl=document.getElementById("status"),out=document.getElementById("output"),start=document.getElementById("start"),badge=document.getElementById("badge");
+var ready=false,rom=null,started=false,lines=[];
+function log(t){lines.push(String(t));if(lines.length>15)lines.shift();out.textContent=lines.join("\n");}
+function status(t){statusEl.textContent=t;}
+function fail(t){panel.style.display="block";status(t);log(t);}
+window.onerror=function(m,u,l){fail("Erro JS: "+m+" linha "+l);};
+function maybe(){start.disabled=!(ready&&rom&&!started);if(ready&&rom&&!started){status("ROM pronta. Iniciando...");setTimeout(boot,50);}else if(ready&&!rom){status("Motor pronto. Selecione sua ROM ou sirva teste.smc na mesma pasta.");}}
+function setRom(b){if(!b||b.byteLength<32768||b.byteLength>16*1024*1024){fail("ROM invalida.");return;}rom=new Uint8Array(b);log("ROM: "+rom.length+" bytes");maybe();}
+function boot(){if(!ready||!rom||started)return;started=true;start.disabled=true;try{Module.FS_createDataFile("/","_.smc",rom,true,true);Module._run();Module._set_frameskip(Math.max(0,Math.min(5,parseInt(document.getElementById("skip").value,10)||0)));if(Module._toggle_display_framerate)Module._toggle_display_framerate();panel.style.display="none";canvas.focus();badge.textContent="SNES | OK = Start";setTimeout(function(){badge.textContent="";},4000);}catch(e){fail("Falha ao iniciar: "+e);}}
+start.onclick=boot;
+document.getElementById("rom").onchange=function(){if(!this.files||!this.files[0])return;var reader=new FileReader();reader.onload=function(){setRom(reader.result);};reader.onerror=function(){fail("Erro lendo arquivo");};reader.readAsArrayBuffer(this.files[0]);};
+var Module={canvas:canvas,print:log,printErr:log,locateFile:function(p){return base+p;},setStatus:function(t){if(t)status(t);},postRun:[function(){ready=true;log("Runtime inicializado");maybe();}]};
+var xhr=new XMLHttpRequest();xhr.open("GET","teste.smc",true);xhr.responseType="arraybuffer";xhr.onload=function(){if(xhr.status===200)setRom(xhr.response);else log("ROM automatica ausente: "+xhr.status);};xhr.onerror=function(){log("ROM automatica indisponivel");};xhr.send();
+var script=document.createElement("script");script.src=base+"snes9x.js";script.onerror=function(){fail("Falha ao baixar motor XNES");};document.head.appendChild(script);
+</script></body></html>
