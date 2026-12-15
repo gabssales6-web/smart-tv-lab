@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Retro Gaming Center V1</title>
+
+<style>
+body {
+    background: #12141c;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    color: #ab8aff;
+    font-size: 32px;
+}
+
+button {
+    display: block;
+    width: 80%;
+    max-width: 650px;
+    padding: 20px;
+    margin: 15px auto;
+    background: #292d40;
+    color: white;
+    border: 3px solid #555;
+    border-radius: 10px;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+button:focus {
+    background: #6744aa;
+    border-color: white;
+    outline: none;
+}
+
+small {
+    font-size: 16px;
+    color: #bbbbbb;
+}
+
+#diagnostic {
+    color: #77dd99;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>RETRO GAMING CENTER</h1>
+
+<h2>SUPER NINTENDO</h2>
+
+<p>Selecione o motor de emulacao</p>
+
+<button onclick="launch(0)">
+    SNEM - PERFORMANCE
+    <br>
+    <small>Primeiro teste recomendado</small>
+</button>
+
+<button onclick="launch(1)">
+    SNES9X - SEM AUDIO
+    <br>
+    <small>Teste de desempenho</small>
+</button>
+
+<button onclick="launch(2)">
+    SNES9X - COM AUDIO
+    <br>
+    <small>Experiencia completa</small>
+</button>
+
+<div id="diagnostic"></div>
+
+<script>
+
+var emulators = [
+    "https://tjwei.github.io/xnes/snesEmu.html",
+    "https://tjwei.github.io/xnes/snes9x.html",
+    "https://tjwei.github.io/xnes/sound4/snes9x.html"
+];
+
+function launch(index) {
+
+    window.location.href = emulators[index];
+}
+
+function diagnostic() {
+
+    var canvas = document.createElement("canvas");
+
+    var canvasSupported =
+        !!canvas.getContext("2d");
+
+    var audioSupported =
+        !!(window.AudioContext ||
+           window.webkitAudioContext);
+
+    var wasmSupported =
+        typeof WebAssembly !== "undefined";
+
+    document.getElementById("diagnostic").textContent =
+
+        "Canvas 2D: " +
+        (canvasSupported ? "OK" : "NAO") +
+
+        " | Web Audio: " +
+        (audioSupported ? "OK" : "NAO") +
+
+        " | WebAssembly: " +
+        (wasmSupported ? "OK" : "NAO");
+}
+
+diagnostic();
+
+</script>
+
+</body>
+</html>
